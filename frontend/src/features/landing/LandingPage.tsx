@@ -95,9 +95,14 @@ export function LandingPage() {
             </div>
           </div>
 
-          <Link to="/dispatch" className="button button-primary landing-cta-btn">
-            Abrir panel de despacho →
-          </Link>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 24 }}>
+            <Link to="/dispatch" className="button button-primary landing-cta-btn" style={{ flex: 1, minWidth: 200 }}>
+              Abrir panel de despacho →
+            </Link>
+            <Link to="/panel" className="button button-secondary landing-cta-btn" style={{ flex: 1, minWidth: 200, background: '#1e293b', color: '#fff', borderColor: '#1e293b' }}>
+              📊 Panel de control →
+            </Link>
+          </div>
           <p className="landing-disclaimer">Simulación académica · No es un servicio de emergencias real</p>
         </div>
 
