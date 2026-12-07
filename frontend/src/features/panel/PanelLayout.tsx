@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import './panel.css';
 import { PanelAmbulances } from './PanelAmbulances';
 import { PanelDashboard } from './PanelDashboard';
@@ -19,6 +20,13 @@ const NAV_ITEMS: { id: Section; icon: string; label: string; path: string }[] = 
 
 export function PanelLayout() {
   const [active, setActive] = useState<Section>('dashboard');
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate('/login', { replace: true });
+  }
 
   return (
     <div className="panel-shell">
@@ -53,6 +61,18 @@ export function PanelLayout() {
           <Link to="/dispatch" style={{ color: 'inherit', textDecoration: 'none', display: 'block', marginBottom: 6 }}>
             ← Despacho
           </Link>
+          <button
+            onClick={handleLogout}
+            style={{
+              background: 'none', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 7,
+              color: 'rgba(255,255,255,0.5)', fontSize: 12, padding: '5px 10px',
+              cursor: 'pointer', width: '100%', marginBottom: 6, transition: 'border-color 0.2s, color 0.2s',
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.4)'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.15)'; }}
+          >
+            Cerrar sesión
+          </button>
           Santa Cruz · Bolivia
         </div>
       </aside>
