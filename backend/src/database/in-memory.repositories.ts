@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InMemoryStore } from './in-memory-store.js';
-import type { AmbulanceStatus, CommunicationRecord, CommunicationSender, DispatchEventRecord, DispatchEventType, EmergencyRecord, HospitalRecord, RouteRecord, TransportSolutionRecord } from './in-memory-store.js';
+import type { AmbulanceStatus, CommunicationRecord, CommunicationSender, DispatchEventRecord, DispatchEventType, EmergencyRecord, HospitalRecord, PatientRecord, RouteRecord, TransportSolutionRecord, TriageLevel } from './in-memory-store.js';
 
 @Injectable()
 export class EmergencyRepository {
@@ -115,5 +115,58 @@ export class CommunicationRepository {
 
   listAll(): CommunicationRecord[] {
     return [...this.store.communications].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }
+}
+
+@Injectable()
+export class PatientRecordRepository {
+  constructor(private readonly store: InMemoryStore) {}
+
+  create(input: { emergencyId: string; fullName?: string | null; age?: number | null; triageLevel: TriageLevel; conditionNotes?: string | null }): PatientRecord {
+    const now = new Date().toISOString();
+    const record: PatientRecord = {
+      id: this.store.newId(),
+      emergencyId: input.emergencyId,
+      fullName: input.fullName ?? null,
+      age: input.age ?? null,
+      triageLevel: input.triageLevel,
+      conditionNotes: input.conditionNotes ?? null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.store.patientRecords.push(record);
+    void this.store.persistPatientRecord(record);
+    return record;
+  }
+
+  findById(id: string): PatientRecord | undefined {
+    return this.store.patientRecords.find((p) => p.id === id);
+  }
+
+  findByEmergencyId(emergencyId: string): PatientRecord | undefined {
+    return this.store.patientRecords.find((p) => p.emergencyId === emergencyId);
+  }
+
+  listAll(): PatientRecord[] {
+    return [...this.store.patientRecords].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  listByHospital(hospitalId: string): PatientRecord[] {
+    const emergencyIds = new Set(
+      this.store.emergencies
+        .filter((e) => e.assignedHospitalId === hospitalId)
+        .map((e) => e.id),
+    );
+    return this.store.patientRecords
+      .filter((p) => emergencyIds.has(p.emergencyId))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  update(id: string, patch: Partial<Pick<PatientRecord, 'fullName' | 'age' | 'triageLevel' | 'conditionNotes'>>): PatientRecord | undefined {
+    const record = this.findById(id);
+    if (!record) return undefined;
+    Object.assign(record, patch, { updatedAt: new Date().toISOString() });
+    void this.store.persistPatientRecord(record);
+    return record;
   }
 }
