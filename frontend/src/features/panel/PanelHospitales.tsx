@@ -12,9 +12,9 @@ export function PanelHospitales() {
 
   async function load() {
     try {
-      const [hosps, pats] = await Promise.all([getHospitals(), getPatientRecords()]);
-      setHospitals(hosps);
-      setPatients(pats);
+      const [hospsResult, patsResult] = await Promise.allSettled([getHospitals(), getPatientRecords()]);
+      if (hospsResult.status === 'fulfilled') setHospitals(hospsResult.value);
+      if (patsResult.status === 'fulfilled') setPatients(patsResult.value);
     } finally {
       setLoading(false);
     }
